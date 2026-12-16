@@ -15,3 +15,31 @@ the SecureMSM rule loads for the staged package layout.
 
 The patch also wires MMRM and Video into the Mist build. Their module wrappers
 use explicit Kbuild goals. Video uses the MMRM symbol file restored by Kleaf.
+
+## Stock audio modules for the Mist Lineage kernel trial
+
+The stock-kernel Lineage boot registers `ravelin-qrd-snd-card` before PAL
+finishes initializing. In the source-kernel trial the ADSP and audio service
+domain came up, but the machine driver stayed deferred. AGM then waited for
+the sound card and audioserver waited for `IConfig/default`. The watchdog
+killed system_server while AudioService was blocked in microphone mute.
+
+The 23.2 prebuilt at `4d7c2b8628fe6f231f8c11fd86d4b4ccf8ce1850` uses this
+same 35-module set from HyperOS 3. The working Lineage slot uses the
+HyperOS 4 versions. Use the checksum-pinned HyperOS 4 copies together with
+the current Mist Lineage userspace and stock panel configuration.
+
+```sh
+python3 build/kernel/kleaf/mist/stage-stock-audio.py \
+    /path/to/HyperOS4/vendor_dlkm/lib/modules \
+    /path/to/offline-candidate/prebuilts/modules \
+    /path/to/kleaf-dist/kernel_aarch64_Module.symvers \
+    /path/to/new-offline-candidate/modules
+```
+
+The input candidate contains its system DLKM, vendor DLKM and vendor boot
+module directories, with matching load lists. The script verifies the full
+candidate symbol CRC map and the vendor boot subset independently. Repack the
+module metadata and affected AVB images from the output module directories.
+The precise source-driver reason for deferred probing and the on-device
+result of the stock-module candidate remain to be confirmed.
