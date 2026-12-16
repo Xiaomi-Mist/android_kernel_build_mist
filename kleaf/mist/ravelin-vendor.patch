@@ -1,0 +1,143 @@
+--- a/qcom/opensource/bt-kernel/target.bzl
++++ b/qcom/opensource/bt-kernel/target.bzl
+@@ -1,4 +1,4 @@
+-load(":bt_kernel.bzl", "define_bt_modules")
++load(":bt_kernel.bzl", "define_bt_modules", "define_target_variant_modules")
+ 
+ def define_pineapple():
+     define_bt_modules(
+@@ -39,8 +39,9 @@
+     )
+ 
+ def define_parrot():
+-    define_bt_modules(
+-        target = "parrot66",
++    define_target_variant_modules(
++        target = "parrot",
++        variant = "perf",
+         modules = [
+             "btpower",
+             "bt_fm_slim",
+--- a/qcom/opensource/graphics-kernel/build/kgsl_defs.bzl
++++ b/qcom/opensource/graphics-kernel/build/kgsl_defs.bzl
+@@ -152,7 +152,7 @@
+         deps = [ "//msm-kernel:all_headers" ] + ext_deps,
+         includes = ["include", "."],
+         kernel_build = kernel_build,
+-        visibility = ["//visibility:private"]
++        visibility = ["//msm-kernel:__pkg__"] if tv == "parrot_perf" else ["//visibility:private"]
+     )
+ 
+     copy_to_dist_dir(
+--- a/qcom/opensource/securemsm-kernel/securemsm_kernel.bzl
++++ b/qcom/opensource/securemsm-kernel/securemsm_kernel.bzl
+@@ -1,6 +1,7 @@
+ load(
+     "//build/kernel/kleaf:kernel.bzl",
+     "ddk_module",
++    "kernel_module_group",
+     "kernel_modules_install",
+ )
+ load(
+@@ -105,6 +106,13 @@
+         log = "info",
+     )
+ 
++    if kernel_build_variant == "parrot_perf":
++        kernel_module_group(
++            name = "parrot_perf_modules",
++            srcs = module_rules,
++            visibility = ["//msm-kernel:__pkg__"],
++        )
++
+     kernel_modules_install(
+         name = "{}_modules_install".format(kernel_build_variant),
+         kernel_build = "//msm-kernel:{}".format(kernel_build_variant),
+--- a/qcom/opensource/securemsm-kernel/build/autoghgvm.bzl
++++ b/qcom/opensource/securemsm-kernel/build/autoghgvm.bzl
+@@ -1,4 +1,4 @@
+-load(":securemsm_kernel.bzl", "define_consolidate_gki_modules")
++load("//vendor/qcom/opensource/securemsm-kernel:securemsm_kernel.bzl", "define_consolidate_gki_modules")
+ 
+ def define_autoghgvm():
+     define_consolidate_gki_modules(
+--- a/qcom/opensource/securemsm-kernel/build/blair.bzl
++++ b/qcom/opensource/securemsm-kernel/build/blair.bzl
+@@ -1,4 +1,4 @@
+-load(":securemsm_kernel.bzl", "define_consolidate_gki_modules")
++load("//vendor/qcom/opensource/securemsm-kernel:securemsm_kernel.bzl", "define_consolidate_gki_modules")
+ 
+ def define_blair():
+     define_consolidate_gki_modules(
+--- a/qcom/opensource/securemsm-kernel/build/canoe.bzl
++++ b/qcom/opensource/securemsm-kernel/build/canoe.bzl
+@@ -1,4 +1,4 @@
+-load(":securemsm_kernel.bzl", "define_consolidate_gki_modules")
++load("//vendor/qcom/opensource/securemsm-kernel:securemsm_kernel.bzl", "define_consolidate_gki_modules")
+ 
+ def define_canoe():
+     define_consolidate_gki_modules(
+--- a/qcom/opensource/securemsm-kernel/build/monaco.bzl
++++ b/qcom/opensource/securemsm-kernel/build/monaco.bzl
+@@ -1,4 +1,4 @@
+-load(":securemsm_kernel.bzl", "define_consolidate_gki_modules")
++load("//vendor/qcom/opensource/securemsm-kernel:securemsm_kernel.bzl", "define_consolidate_gki_modules")
+ 
+ def define_monaco():
+     define_consolidate_gki_modules(
+--- a/qcom/opensource/securemsm-kernel/build/niobe.bzl
++++ b/qcom/opensource/securemsm-kernel/build/niobe.bzl
+@@ -1,4 +1,4 @@
+-load(":securemsm_kernel.bzl", "define_consolidate_gki_modules")
++load("//vendor/qcom/opensource/securemsm-kernel:securemsm_kernel.bzl", "define_consolidate_gki_modules")
+ 
+ def define_niobe():
+     define_consolidate_gki_modules(
+--- a/qcom/opensource/securemsm-kernel/build/parrot.bzl
++++ b/qcom/opensource/securemsm-kernel/build/parrot.bzl
+@@ -1,4 +1,4 @@
+-load(":securemsm_kernel.bzl", "define_consolidate_gki_modules")
++load("//vendor/qcom/opensource/securemsm-kernel:securemsm_kernel.bzl", "define_consolidate_gki_modules")
+ 
+ def define_parrot():
+     define_consolidate_gki_modules(
+--- a/qcom/opensource/securemsm-kernel/build/pineapple.bzl
++++ b/qcom/opensource/securemsm-kernel/build/pineapple.bzl
+@@ -1,4 +1,4 @@
+-load(":securemsm_kernel.bzl", "define_consolidate_gki_modules")
++load("//vendor/qcom/opensource/securemsm-kernel:securemsm_kernel.bzl", "define_consolidate_gki_modules")
+ 
+ def define_pineapple():
+     define_consolidate_gki_modules(
+--- a/qcom/opensource/securemsm-kernel/build/pitti.bzl
++++ b/qcom/opensource/securemsm-kernel/build/pitti.bzl
+@@ -1,4 +1,4 @@
+-load(":securemsm_kernel.bzl", "define_consolidate_gki_modules")
++load("//vendor/qcom/opensource/securemsm-kernel:securemsm_kernel.bzl", "define_consolidate_gki_modules")
+ 
+ def define_pitti():
+     define_consolidate_gki_modules(
+--- a/qcom/opensource/securemsm-kernel/build/sa510m.bzl
++++ b/qcom/opensource/securemsm-kernel/build/sa510m.bzl
+@@ -1,4 +1,4 @@
+-load(":securemsm_kernel.bzl", "define_consolidate_gki_modules")
++load("//vendor/qcom/opensource/securemsm-kernel:securemsm_kernel.bzl", "define_consolidate_gki_modules")
+ 
+ def define_sa510m():
+     define_consolidate_gki_modules(
+--- a/qcom/opensource/securemsm-kernel/build/sdxkova.bzl
++++ b/qcom/opensource/securemsm-kernel/build/sdxkova.bzl
+@@ -1,4 +1,4 @@
+-load(":securemsm_kernel.bzl", "define_consolidate_gki_modules")
++load("//vendor/qcom/opensource/securemsm-kernel:securemsm_kernel.bzl", "define_consolidate_gki_modules")
+ 
+ def define_sdxkova():
+     define_consolidate_gki_modules(
+--- a/qcom/opensource/securemsm-kernel/build/sun.bzl
++++ b/qcom/opensource/securemsm-kernel/build/sun.bzl
+@@ -1,4 +1,4 @@
+-load(":securemsm_kernel.bzl", "define_consolidate_gki_modules")
++load("//vendor/qcom/opensource/securemsm-kernel:securemsm_kernel.bzl", "define_consolidate_gki_modules")
+ 
+ def define_sun():
+     define_consolidate_gki_modules(
