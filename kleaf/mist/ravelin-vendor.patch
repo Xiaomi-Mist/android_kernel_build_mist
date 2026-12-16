@@ -141,3 +141,95 @@
  
  def define_sun():
      define_consolidate_gki_modules(
+--- a/qcom/opensource/mmrm-driver/BUILD.bazel
++++ b/qcom/opensource/mmrm-driver/BUILD.bazel
+@@ -1,3 +1,4 @@
++load("//build/kernel/kleaf:kernel.bzl", "kernel_module")
+ load("//build/kernel/kleaf:kernel.bzl", "ddk_headers")
+ 
+ package(
+@@ -35,4 +36,12 @@
+ )
+ 
+ load(":target.bzl", "define_blair")
+-define_blair()
+\ No newline at end of file
++define_blair()
++kernel_module(
++    name = "parrot_perf_mmrm_driver",
++    srcs = glob(["**"], exclude = ["BUILD.bazel"]),
++    outs = ["driver/msm-mmrm.ko"],
++    kernel_build = "//msm-kernel:mist_perf",
++    deps = [],
++    visibility = ["//visibility:public"],
++)
+--- a/qcom/opensource/mmrm-driver/Makefile
++++ b/qcom/opensource/mmrm-driver/Makefile
+@@ -1,4 +1,6 @@
+ KBUILD_OPTIONS+= MMRM_ROOT=$(KERNEL_SRC)/$(M)
++
++.PHONY: all modules modules_install compile_commands.json clean
+ 
+ all: modules
+ 
+@@ -8,9 +10,12 @@
+ modules_install:
+ 	$(MAKE) INSTALL_MOD_STRIP=1 -C $(KERNEL_SRC) M=$(M) modules_install
+ 
++compile_commands.json:
++	$(MAKE) -C $(KERNEL_SRC) M=$(M) $@ $(KBUILD_OPTIONS)
++
+ %:
+ 	$(MAKE) -C $(KERNEL_SRC) M=$(M) $@ $(KBUILD_OPTIONS)
+ 
+ clean:
+ 	rm -f *.o *.ko *.mod.c *.mod.o *~ .*.cmd Module.symvers
+-	rm -rf .tmp_versions
+\ No newline at end of file
++	rm -rf .tmp_versions
+--- a/qcom/opensource/video-driver/BUILD.bazel
++++ b/qcom/opensource/video-driver/BUILD.bazel
+@@ -1,3 +1,4 @@
++load("//build/kernel/kleaf:kernel.bzl", "kernel_module")
+ load("//build/kernel/kleaf:kernel.bzl", "ddk_headers")
+ 
+ package(
+@@ -70,3 +71,12 @@
+ 
+ load(":target.bzl", "define_target_modules")
+ define_target_modules()
++
++kernel_module(
++    name = "mist_video",
++    srcs = glob(["**"], exclude = ["BUILD.bazel"]),
++    outs = ["msm_video.ko"],
++    kernel_build = "//msm-kernel:mist_perf",
++    deps = ["//vendor/qcom/opensource/mmrm-driver:parrot_perf_mmrm_driver"],
++    visibility = ["//visibility:public"],
++)
+--- a/qcom/opensource/video-driver/Makefile
++++ b/qcom/opensource/video-driver/Makefile
+@@ -1,13 +1,20 @@
+ # SPDX-License-Identifier: GPL-2.0-only
+ 
+-KBUILD_OPTIONS+= VIDEO_ROOT=$(KERNEL_SRC)/$(M)
+-KBUILD_OPTIONS += KBUILD_EXTRA_SYMBOLS=$(M)/../mmrm-driver/Module.symvers
++KBUILD_OPTIONS += VIDEO_ROOT=$(KERNEL_SRC)/$(M)
++KBUILD_OPTIONS += KBUILD_EXTRA_SYMBOLS=$(if $(COMMON_OUT_DIR),$(COMMON_OUT_DIR)/vendor/qcom/opensource/mmrm-driver/Module.symvers,$(M)/../mmrm-driver/Module.symvers)
+ 
+-all:
++.PHONY: all modules modules_install compile_commands.json clean
++
++all: modules
++
++modules:
+ 	$(MAKE) -C $(KERNEL_SRC) M=$(M) modules $(KBUILD_OPTIONS)
+ 
+ modules_install:
+ 	$(MAKE) INSTALL_MOD_STRIP=1 -C $(KERNEL_SRC) M=$(M) modules_install
++
++compile_commands.json:
++	$(MAKE) -C $(KERNEL_SRC) M=$(M) $@ $(KBUILD_OPTIONS)
+ 
+ %:
+ 	$(MAKE) -C $(KERNEL_SRC) M=$(M) $@ $(KBUILD_OPTIONS)

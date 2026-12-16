@@ -12,3 +12,6 @@ The Bluetooth rules use the same Parrot perf target prefix as MiCode WLAN.
 The patch grants the Mist kernel package access to the Parrot perf KGSL target
 and groups the SecureMSM modules for the Mist dist install rule. It also fixes
 the SecureMSM rule loads for the staged package layout.
+
+The patch also wires MMRM and Video into the Mist build. Their module wrappers
+use explicit Kbuild goals. Video uses the MMRM symbol file restored by Kleaf.
