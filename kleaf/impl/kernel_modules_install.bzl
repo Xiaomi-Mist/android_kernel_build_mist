@@ -140,6 +140,31 @@ def _kernel_modules_install_impl(ctx):
             options = "-aL --chmod=D+w",
         )
 
+    if ctx.files.stock_modules:
+        inputs += ctx.files.stock_modules
+        command += """
+            release={staging}/lib/modules/$(cat "${{OUT_DIR}}/include/config/kernel.release")
+            for source in {sources}; do
+                name=$(basename "$source")
+                alternate=$(printf '%s' "$name" | tr _ -)
+                mapfile -t matches < <(find "$release" -type f \\( -name "$name" -o -name "$alternate" \\))
+                case "${{#matches[@]}}" in
+                    0)
+                        relative="extra/stock_ufs/$name"
+                        destination="$release/$relative"
+                        printf '%s\n' "$relative" >> "$release/modules.order"
+                        ;;
+                    1) destination="${{matches[0]}}" ;;
+                    *) echo "Ambiguous stock module $name" >&2; exit 1 ;;
+                esac
+                install -D -m 644 "$source" "$destination"
+                cmp "$source" "$destination"
+            done
+        """.format(
+            staging = modules_staging_dws.directory.path,
+            sources = " ".join([module.path for module in ctx.files.stock_modules]),
+        )
+
     # TODO(b/194347374): maybe run depmod.sh with CONFIG_SHELL?
     command += """
              # Check if there are duplicated files in modules_staging_archive of
@@ -281,6 +306,10 @@ In `foo_dist`, specifying `foo_modules_install` in `data` won't include
 `core_module.ko`, because it is already included in `foo` in `data`.
 """,
     attrs = {
+        "stock_modules": attr.label_list(
+            allow_files = [".ko"],
+            doc = "Stock modules installed byte for byte. New modules are added to the image selection order.",
+        ),
         "kernel_modules": attr.label_list(
             providers = [KernelModuleInfo, GcovInfo],
             doc = "A list of labels referring to `kernel_module`s to install.",
